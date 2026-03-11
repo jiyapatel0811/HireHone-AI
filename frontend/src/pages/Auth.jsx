@@ -19,6 +19,7 @@ export default function Auth() {
     const endpoint = isLogin ? "/api/auth/login" : "/api/auth/register";
     
     try {
+      // 1. Send the initial Login or Register request
       const response = await fetch(`http://localhost:5000${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -29,14 +30,28 @@ export default function Auth() {
 
       if (response.ok) {
         if (isLogin) {
-          // Save token to global store and redirect to Dashboard
+          // Standard Login: Save token and open the vault
           login(data.user, data.token);
           navigate("/");
         } else {
-          // If registered successfully, switch to login view
-          alert("Registration successful! Please log in.");
-          setIsLogin(true);
-          setPassword("");
+          // 🚀 THE UPGRADE: Seamless Auto-Login after Registration
+          // Instead of showing an alert, we instantly log them in behind the scenes
+          const autoLoginResponse = await fetch("http://localhost:5000/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          
+          const autoLoginData = await autoLoginResponse.json();
+          
+          if (autoLoginResponse.ok) {
+            login(autoLoginData.user, autoLoginData.token);
+            navigate("/"); // Warp them straight to the Dashboard
+          } else {
+            // Fallback just in case the backend trips up
+            setIsLogin(true);
+            setPassword("");
+          }
         }
       } else {
         alert(data.error || "Authentication failed");

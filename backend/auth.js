@@ -4,8 +4,7 @@ import jwt from 'jsonwebtoken';
 
 const router = express.Router();
 
-// ELITE ADAPTER: Temporary in-memory database until we connect MongoDB tomorrow.
-// This mimics a real database collection.
+// ELITE ADAPTER: Temporary in-memory database until we connect MongoDB.
 const mockDatabase = {
   users: [] 
 };
@@ -25,7 +24,7 @@ router.post('/register', async (req, res) => {
     // 2. Check if user already exists
     const existingUser = mockDatabase.users.find(u => u.email === email);
     if (existingUser) {
-      return res.status(400).json({ error: 'User already exists.' });
+      return res.status(400).json({ error: 'User already exists with this email.' });
     }
 
     // 3. Cryptographic Hashing (Salt rounds = 10)
@@ -58,13 +57,15 @@ router.post('/login', async (req, res) => {
     // 1. Find user
     const user = mockDatabase.users.find(u => u.email === email);
     if (!user) {
-      return res.status(400).json({ error: 'Invalid credentials.' });
+      // 🚀 THE UPGRADE: Specific error when email is not found
+      return res.status(404).json({ error: 'No account found with this email. Please register first.' });
     }
 
     // 2. Verify Password against Hash
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(400).json({ error: 'Invalid credentials.' });
+      // 🚀 THE UPGRADE: Specific error when password is wrong
+      return res.status(401).json({ error: 'Incorrect password. Please try again.' });
     }
 
     // 3. Generate JWT (Expires in 24 hours)

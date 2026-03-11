@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom"; // Fixed Import
+import { useNavigate } from "react-router-dom"; 
 import { UploadCloud, FileText, X, Loader2 } from "lucide-react";
-import { useCandidateStore } from "../store/useCandidateStore"; // Fixed Import
+import { useCandidateStore } from "../store/useCandidateStore"; 
 
 export default function Analyze() {
   const [dragActive, setDragActive] = useState(false);
   const [files, setFiles] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
   
-  const navigate = useNavigate(); // Hook must be inside the component
-  const setCandidates = useCandidateStore((state) => state.setCandidates); // Store hook inside component
+  const navigate = useNavigate(); 
+  const setCandidates = useCandidateStore((state) => state.setCandidates); 
 
-  // Handle the drag hover states
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -22,7 +21,6 @@ export default function Analyze() {
     }
   };
 
-  // Handle the actual file drop
   const handleDrop = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -34,7 +32,6 @@ export default function Analyze() {
     }
   };
 
-  // Handle manual click-to-upload
   const handleChange = (e) => {
     e.preventDefault();
     if (e.target.files && e.target.files[0]) {
@@ -47,7 +44,7 @@ export default function Analyze() {
     setFiles(files.filter(f => f.name !== fileName));
   };
 
-  // THE MASTER UPLOAD BRIDGE
+  // --- THE MASTER UPLOAD BRIDGE ---
   const handleUpload = async () => {
     if (files.length === 0) return;
     setIsUploading(true);
@@ -66,17 +63,8 @@ export default function Analyze() {
       const data = await response.json();
       
       if (response.ok) {
-        // Map the server's text preview into our Zustand dashboard state
-        const newCandidates = data.preview.map((p, index) => ({
-          id: Date.now() + index,
-          name: p.name,
-          role: "Software Engineer",
-          score: "...", // Loading state for score
-          strengths: ["Text Extracted"],
-          weaknesses: ["Pending AI Analysis"]
-        }));
-
-        setCandidates(newCandidates); // Save to Global Store
+        // 🚀 THE UPGRADE: We inject the pure AI data straight into the global brain
+        setCandidates(data.candidates); 
         navigate("/"); // Auto-redirect to Dashboard
       } else {
         alert("Upload failed. Server error.");

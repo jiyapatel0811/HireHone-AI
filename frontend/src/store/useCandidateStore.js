@@ -1,39 +1,29 @@
 import { create } from 'zustand';
 
-// We temporarily store our mock data here. 
-// When the backend is ready, this starts as an empty array [].
-const initialMockData = [
-  {
-    id: 1,
-    name: "Alex Mercer",
-    role: "Senior Full-Stack Developer",
-    score: 94,
-    strengths: ["Node.js Architecture", "React Performance", "AWS Setup"],
-    weaknesses: ["No Python experience", "Short tenure at last job"],
-  },
-  {
-    id: 2,
-    name: "Sarah Chen",
-    role: "Frontend Engineer",
-    score: 88,
-    strengths: ["Tailwind CSS", "UI/UX Design", "Component Libraries"],
-    weaknesses: ["Weak backend knowledge", "Junior level architecture"],
-  },
-  {
-    id: 3,
-    name: "Marcus Johnson",
-    role: "Backend Engineer",
-    score: 72,
-    strengths: ["Database Optimization", "MongoDB"],
-    weaknesses: ["No React experience", "Poor communication in cover letter"],
-  }
-];
-
+/**
+ * HIREHONE CANDIDATE STORE
+ * Manages the global state of analyzed resumes and the active "Spotlight" view.
+ */
 export const useCandidateStore = create((set) => ({
-  candidates: initialMockData, // The actual data
-  isAnalyzing: false,          // A loading state for when the AI is thinking
+  // The Matrix: Starts empty, populated by MongoDB on Dashboard load
+  candidates: [],
   
-  // Actions to update the store from anywhere in the app
-  setCandidates: (data) => set({ candidates: data }),
-  setIsAnalyzing: (status) => set({ isAnalyzing: status }),
+  // The Spotlight: Tracks which candidate is currently being viewed in the side panel
+  selectedCandidate: null,
+
+  // Action: Hydrate the store with the full list from the backend
+  setCandidates: (candidates) => set({ candidates }),
+
+  // Action: Open the side panel for a specific candidate
+  setSelectedCandidate: (candidate) => set({ selectedCandidate: candidate }),
+
+  // Action: Close the side panel
+  clearSelectedCandidate: () => set({ selectedCandidate: null }),
+
+  // Action: Update a single candidate (Useful for re-analyzing or manual edits)
+  updateCandidate: (updatedCandidate) => set((state) => ({
+    candidates: state.candidates.map((c) => 
+      (c._id === updatedCandidate._id ? updatedCandidate : c)
+    )
+  })),
 }));
