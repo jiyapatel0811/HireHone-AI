@@ -1,9 +1,15 @@
 import { useState } from "react";
-import { UploadCloud, FileText, X } from "lucide-react";
+import { useNavigate } from "react-router-dom"; // Fixed Import
+import { UploadCloud, FileText, X, Loader2 } from "lucide-react";
+import { useCandidateStore } from "../store/useCandidateStore"; // Fixed Import
 
 export default function Analyze() {
   const [dragActive, setDragActive] = useState(false);
   const [files, setFiles] = useState([]);
+  const [isUploading, setIsUploading] = useState(false);
+  
+  const navigate = useNavigate(); // Hook must be inside the component
+  const setCandidates = useCandidateStore((state) => state.setCandidates); // Store hook inside component
 
   // Handle the drag hover states
   const handleDrag = (e) => {
@@ -24,7 +30,7 @@ export default function Analyze() {
     
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const droppedFiles = Array.from(e.dataTransfer.files).filter(f => f.type === "application/pdf");
-      setFiles((prev) => [...prev, ...droppedFiles].slice(0, 10)); // Enforce Max 10
+      setFiles((prev) => [...prev, ...droppedFiles].slice(0, 10));
     }
   };
 
@@ -37,9 +43,50 @@ export default function Analyze() {
     }
   };
 
-  // Remove a specific file from the list
   const removeFile = (fileName) => {
     setFiles(files.filter(f => f.name !== fileName));
+  };
+
+  // THE MASTER UPLOAD BRIDGE
+  const handleUpload = async () => {
+    if (files.length === 0) return;
+    setIsUploading(true);
+
+    const formData = new FormData();
+    files.forEach((file) => {
+      formData.append("pdfs", file);
+    });
+
+    try {
+      const response = await fetch("http://localhost:5000/api/analyze", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        // Map the server's text preview into our Zustand dashboard state
+        const newCandidates = data.preview.map((p, index) => ({
+          id: Date.now() + index,
+          name: p.name,
+          role: "Software Engineer",
+          score: "...", // Loading state for score
+          strengths: ["Text Extracted"],
+          weaknesses: ["Pending AI Analysis"]
+        }));
+
+        setCandidates(newCandidates); // Save to Global Store
+        navigate("/"); // Auto-redirect to Dashboard
+      } else {
+        alert("Upload failed. Server error.");
+      }
+    } catch (error) {
+      console.error("Network error:", error);
+      alert("Could not connect to the backend server.");
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   return (
@@ -49,7 +96,6 @@ export default function Analyze() {
         <p className="text-neutral-400 mt-2">Upload up to 10 software engineering resumes (PDF only).</p>
       </div>
 
-      {/* Drag & Drop Zone */}
       <div 
         className={`relative border-2 border-dashed rounded-xl p-12 flex flex-col items-center justify-center transition-all ${
           dragActive ? "border-blue-500 bg-blue-500/10" : "border-neutral-700 bg-neutral-900/50 hover:bg-neutral-800/50"
@@ -60,25 +106,16 @@ export default function Analyze() {
         onDrop={handleDrop}
       >
         <input 
-          type="file" 
-          multiple 
-          accept="application/pdf"
-          onChange={handleChange}
+          type="file" multiple accept="application/pdf" onChange={handleChange}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
         />
-        
         <div className="bg-neutral-800 p-4 rounded-full mb-4">
           <UploadCloud size={32} className={dragActive ? "text-blue-400" : "text-neutral-400"} />
         </div>
-        <p className="text-lg text-neutral-200 font-medium mb-1">
-          Drag and drop your PDFs here
-        </p>
-        <p className="text-sm text-neutral-500">
-          or click to browse from your computer
-        </p>
+        <p className="text-lg text-neutral-200 font-medium mb-1 text-center">Drag and drop your PDFs here</p>
+        <p className="text-sm text-neutral-500">or click to browse from your computer</p>
       </div>
 
-      {/* Uploaded Files List */}
       {files.length > 0 && (
         <div className="mt-8">
           <h3 className="text-sm font-semibold text-neutral-400 uppercase tracking-wider mb-4">
@@ -92,8 +129,9 @@ export default function Analyze() {
                   <span className="text-sm text-neutral-200 font-medium">{file.name}</span>
                 </div>
                 <button 
-                  onClick={() => removeFile(file.name)}
+                  onClick={() => removeFile(file.name)} 
                   className="text-neutral-500 hover:text-red-400 transition-colors"
+                  disabled={isUploading}
                 >
                   <X size={18} />
                 </button>
@@ -101,8 +139,16 @@ export default function Analyze() {
             ))}
           </div>
           
-          <button className="mt-6 w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg transition-colors">
-            Run AI Matchmaker
+          <button 
+            onClick={handleUpload}
+            disabled={isUploading}
+            className="mt-6 w-full py-3 bg-blue-600 hover:bg-blue-500 disabled:bg-neutral-700 text-white font-semibold rounded-lg transition-colors flex justify-center items-center gap-2"
+          >
+            {isUploading ? (
+              <><Loader2 className="animate-spin" size={20} /> Transmitting...</>
+            ) : (
+              "Run AI Matchmaker"
+            )}
           </button>
         </div>
       )}

@@ -1,34 +1,10 @@
 import { Trophy, TrendingUp, AlertCircle, ChevronRight, User } from "lucide-react";
-
-// This is our Mock Data. Later, this will come directly from our MongoDB database via the AI.
-const mockCandidates = [
-  {
-    id: 1,
-    name: "Alex Mercer",
-    role: "Senior Full-Stack Developer",
-    score: 94,
-    strengths: ["Node.js Architecture", "React Performance", "AWS Setup"],
-    weaknesses: ["No Python experience", "Short tenure at last job"],
-  },
-  {
-    id: 2,
-    name: "Sarah Chen",
-    role: "Frontend Engineer",
-    score: 88,
-    strengths: ["Tailwind CSS", "UI/UX Design", "Component Libraries"],
-    weaknesses: ["Weak backend knowledge", "Junior level architecture"],
-  },
-  {
-    id: 3,
-    name: "Marcus Johnson",
-    role: "Backend Engineer",
-    score: 72,
-    strengths: ["Database Optimization", "MongoDB"],
-    weaknesses: ["No React experience", "Poor communication in cover letter"],
-  }
-];
+import { useCandidateStore } from "../store/useCandidateStore";
 
 export default function Dashboard() {
+  // Pulling the data directly from the Zustand Global Brain
+  const candidates = useCandidateStore((state) => state.candidates);
+
   return (
     <div className="p-10 max-w-7xl mx-auto">
       <div className="mb-8 flex justify-between items-end">
@@ -56,7 +32,7 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800">
-              {mockCandidates.map((candidate) => (
+              {candidates.map((candidate) => (
                 <tr key={candidate.id} className="hover:bg-neutral-900/30 transition-colors group">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
