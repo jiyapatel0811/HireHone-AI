@@ -20,7 +20,7 @@ export default function Auth() {
     
     try {
       // 1. Send the initial Login or Register request
-      const response = await fetch(`http://localhost:5000${endpoint}`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -36,12 +36,12 @@ export default function Auth() {
         } else {
           // 🚀 THE UPGRADE: Seamless Auto-Login after Registration
           // Instead of showing an alert, we instantly log them in behind the scenes
-          const autoLoginResponse = await fetch("http://localhost:5000/api/auth/login", {
-            method: "POST",
+const autoLoginResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/login`, {            method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password }),
           });
           
+        
           const autoLoginData = await autoLoginResponse.json();
           
           if (autoLoginResponse.ok) {

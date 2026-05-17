@@ -1,1 +1,30 @@
 @import "tailwindcss";
+
+@layer base {
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    /* Vibrant mesh background for better glass visibility */
+    background-color: #ffffff;
+    background-image: 
+      radial-gradient(at 0% 0%, #c7d2fe 0px, transparent 50%),
+      radial-gradient(at 100% 0%, #f5d0fe 0px, transparent 50%),
+      radial-gradient(at 100% 100%, #fbcfe8 0px, transparent 50%),
+      radial-gradient(at 0% 100%, #bae6fd 0px, transparent 50%);
+    background-attachment: fixed;
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: rgba(255, 255, 255, 0.55);
+    /* -webkit version MUST come first */
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05);
+}
+}

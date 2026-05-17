@@ -6,7 +6,8 @@ const candidateSchema = new mongoose.Schema({
   score: { type: Number, default: 0 },
   strengths: [{ type: String }],
   weaknesses: [{ type: String }],
-  rawText: { type: String, required: true }, 
+  tags: [{ type: String }],
+  rawText: { type: String },
   userId: { type: String },  
   createdAt: { type: Date, default: Date.now }
 });
